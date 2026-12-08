@@ -1,0 +1,82 @@
+{% macro nl(ep, text) -%}
+<a href="{{ url_for(ep, **kwargs) }}" class="{{ 'on' if request.endpoint == ep }}">{{ text }}</a>
+{%- endmacro %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title or "AI Freelance Platform" }} | NeuralGig</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<aside class="side">
+  <a class="brand" href="{{ url_for('home') if role else url_for('public_home') }}">NeuralGig<small>AI projects &amp; services</small></a>
+  {% if role %}<div class="who"><div class="avatar">{{ (uname or "?")[:1]|upper }}</div><div><b>{{ uname }}</b><span>{{ role }}</span></div></div>{% endif %}
+  <nav>
+    {% if role == 'Admin' %}
+      {{ nl('dashboard', 'Dashboard') }}
+      {{ nl('accounts', 'Accounts') }}
+      {{ nl('projects', 'Projects') }}
+      {{ nl('proposals', 'Proposals') }}
+      {{ nl('assignments', 'Assignments') }}
+      {{ nl('payments', 'Payments') }}
+      {{ nl('complaints', 'Complaints') }}
+      {{ nl('catalog', 'Skills & services') }}
+      {{ nl('freelancers', 'Freelancers') }}
+      {{ nl('clients', 'Clients') }}
+      {{ nl('reports', 'Reports') }}
+    {% elif role == 'Manager' %}
+      {{ nl('dashboard', 'Dashboard') }}
+      {{ nl('reports', 'Reports') }}
+      {{ nl('projects', 'Projects') }}
+      {{ nl('proposals', 'Proposals') }}
+      {{ nl('assignments', 'Assignments') }}
+      {{ nl('payments', 'Payments') }}
+      {{ nl('freelancers', 'Freelancers') }}
+      {{ nl('clients', 'Clients') }}
+      {{ nl('catalog', 'Skills & services') }}
+    {% elif role == 'Client' %}
+      {{ nl('home', 'Dashboard') }}
+      {{ nl('projects', 'My projects') }}
+      {{ nl('project_new', 'Post a project') }}
+      {{ nl('proposals', 'Proposals received') }}
+      {{ nl('assignments', 'My assignments') }}
+      {{ nl('payments', 'Payments') }}
+      {{ nl('complaints', 'Complaints') }}
+      {{ nl('freelancers', 'Find freelancers') }}
+      {{ nl('catalog', 'Skills & services') }}
+      {{ nl('client_detail', 'My profile', cid=uid) }}
+      {% if review_badge %}<span class="menu-note">{{ review_badge }} review{{ 's' if review_badge != 1 }} to write</span>{% endif %}
+    {% elif role == 'Freelancer' %}
+      {{ nl('home', 'Dashboard') }}
+      {{ nl('projects', 'Available projects') }}
+      {{ nl('proposals', 'My proposals') }}
+      {{ nl('assignments', 'My assignments') }}
+      {{ nl('payments', 'My payments') }}
+      {{ nl('complaints', 'Complaints') }}
+      {{ nl('catalog', 'Skills & services') }}
+      {{ nl('freelancer_detail', 'My profile', fid=uid) }}
+      {% if review_badge %}<span class="menu-note">{{ review_badge }} review{{ 's' if review_badge != 1 }} to write</span>{% endif %}
+    {% endif %}
+    {% if role %}
+      <a href="{{ url_for('change_password') }}">Change password</a>
+      <a href="{{ url_for('logout') }}">Log out</a>
+    {% else %}
+      {{ nl('public_home', 'Marketplace home') }}
+      {{ nl('login', 'Log in') }}
+      {{ nl('freelancer_new', 'Register as freelancer') }}
+      {{ nl('client_new', 'Register as client') }}
+    {% endif %}
+  </nav>
+</aside>
+<main>
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in msgs %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+  <footer class="footer">NeuralGig, made by group NeuralGig for PUSL2019. Great AI work starts with the right people.</footer>
+</main>
+{% block scripts %}{% endblock %}
+</body>
+</html>

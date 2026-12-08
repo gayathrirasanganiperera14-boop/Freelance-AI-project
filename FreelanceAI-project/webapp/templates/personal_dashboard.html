@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="greeting">Good to see you again</p>
+<h1>Welcome back, {{ uname }}</h1>
+<div class="stats">
+{% if role == 'Freelancer' %}
+<div><b>{{ stats.ActiveJobs }}</b>Active jobs</div><div><b>{{ stats.AwaitingApproval }}</b>Waiting for client approval</div>
+<div><b>{{ stats.ReviewsToWrite }}</b>Reviews to write</div><div><b>{{ stats.PendingProposals }}</b>Pending proposals</div>
+<div><b>${{ '{:,.2f}'.format(stats.PaymentsReceived) }}</b>Payments received</div>
+{% else %}
+<div><b>{{ stats.OpenProjects }}</b>Open projects</div><div><b>{{ stats.ProposalsToReview }}</b>Proposals to review</div>
+<div><b>{{ stats.DeliveriesToApprove }}</b>Deliveries to approve</div><div><b>${{ '{:,.2f}'.format(stats.PaymentsDue) }}</b>Payments due</div>
+<div><b>{{ stats.ReviewsToWrite }}</b>Reviews to write</div>
+{% endif %}
+</div>
+<div class="quick-links">
+{% if role == 'Freelancer' %}
+<a class="btn" href="{{ url_for('assignments') }}">Active jobs &amp; tracking</a>
+<a class="btn ghost" href="{{ url_for('proposals') }}">My proposals</a>
+<a class="btn ghost" href="{{ url_for('payments') }}">Payments received</a>
+{% else %}
+<a class="btn" href="{{ url_for('project_new') }}">Post a project</a>
+<a class="btn ghost" href="{{ url_for('proposals') }}">Review proposals</a>
+<a class="btn ghost" href="{{ url_for('assignments') }}">Manage assignments</a>
+<a class="btn ghost" href="{{ url_for('payments') }}">Payments</a>
+{% endif %}
+</div>
+{% if role == 'Freelancer' %}
+<h2>Projects that match your skills</h2>
+<div class="service-grid">
+{% for p in recommended %}<article class="card"><h3><a href="{{ url_for('project_detail', pid=p.ProjectID) }}">{{ p.Title }}</a></h3><p class="muted">{{ p.ServiceName }} · ${{ '{:,.2f}'.format(p.Budget) }}</p></article>{% else %}<div class="empty">No matches yet. Add a few skills to your profile and we will suggest projects here.</div>{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

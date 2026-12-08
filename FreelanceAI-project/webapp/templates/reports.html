@@ -1,0 +1,80 @@
+{% extends "base.html" %}{% import "_macros.html" as m %}
+{% block content %}
+<h1>Reports</h1>
+
+<h2>Payment and revenue report</h2>
+<form method="get" class="inline">
+  <label class="muted">From <input type="date" name="from" value="{{ start }}"></label>
+  <label class="muted">To <input type="date" name="to" value="{{ end }}"></label>
+  <button class="btn small">Run report</button></form>
+<div class="charts">
+  <div class="chart-box"><h3>Payments and platform fees per month (USD)</h3><div class="holder"><canvas id="revChart"></canvas></div></div>
+  <div class="chart-box"><h3>Projects by status</h3><div class="holder"><canvas id="statusChart"></canvas></div></div>
+</div>
+<table><tr><th>Year</th><th>Month</th><th>Payments</th><th>Total paid</th><th>Platform revenue</th></tr>
+{% for r in revenue %}<tr><td>{{ r.PayYear }}</td><td>{{ r.PayMonth }}</td><td>{{ r.NumberOfPayments }}</td>
+ <td>{{ m.cell('x', r.TotalPaid) }}</td><td>{{ m.cell('x', r.PlatformRevenue) }}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">No payments in this period.</td></tr>{% endfor %}</table>
+
+<h2>Projects and budget by AI service</h2>
+<div class="chart-box"><div class="holder"><canvas id="serviceChart"></canvas></div></div>
+<br>
+<table><tr><th>Service</th><th>Area</th><th>Projects</th><th>Total budget</th><th>Average budget</th></tr>
+{% for s in services %}<tr><td>{{ s.ServiceName }}</td><td>{{ s.Category }}</td><td>{{ s.TotalProjects }}</td>
+ <td>{{ m.cell('x', s.TotalBudget) }}</td><td>{{ m.cell('x', s.AvgBudget) }}</td></tr>{% endfor %}</table>
+
+<div class="cols">
+  <div><h2>Top freelancers (by earnings)</h2>
+    <table><tr><th>Freelancer</th><th>Country</th><th>Completed</th><th>Earned</th><th>Rating</th></tr>
+    {% for f in top_freelancers %}<tr><td><a href="{{ url_for('freelancer_detail', fid=f.FreelancerID) }}">{{ f.FreelancerName }}</a></td><td>{{ f.Country }}</td>
+      <td>{{ f.ProjectsCompleted }}</td><td>{{ m.cell('x', f.TotalEarned) }}</td><td>{{ m.rating(f.AvgRating) }}</td></tr>{% endfor %}</table></div>
+  <div><h2>Top clients (by budget)</h2>
+    <table><tr><th>Client</th><th>Organization</th><th>Projects</th><th>Budget</th></tr>
+    {% for c in top_clients %}<tr><td><a href="{{ url_for('client_detail', cid=c.ClientID) }}">{{ c.ClientName }}</a></td><td>{{ c.Organization }}</td>
+      <td>{{ c.ProjectsPosted }}</td><td>{{ m.cell('x', c.TotalBudget) }}</td></tr>{% endfor %}</table></div>
+</div>
+
+<h2 id="freelancer-report">Freelancer report</h2>
+<form method="get" action="#freelancer-report" class="inline">
+  <input type="hidden" name="from" value="{{ start }}"><input type="hidden" name="to" value="{{ end }}">
+  <select name="freelancer">{% for f in all_freelancers %}<option value="{{ f.FreelancerID }}" {{ 'selected' if fid and fid|string == f.FreelancerID|string }}>{{ f.Name }}</option>{% endfor %}</select>
+  <button class="btn small">Show report</button></form>
+{% if freelancer_report %}
+  {% for rows in freelancer_report %}{{ m.table(rows) }}{% endfor %}
+{% endif %}
+
+<h2 id="client-report">Client report</h2>
+<form method="get" action="#client-report" class="inline">
+  <input type="hidden" name="from" value="{{ start }}"><input type="hidden" name="to" value="{{ end }}">
+  <select name="client">{% for c in all_clients %}<option value="{{ c.ClientID }}" {{ 'selected' if cid and cid|string == c.ClientID|string }}>{{ c.ClientName }}</option>{% endfor %}</select>
+  <button class="btn small">Show report</button></form>
+{% if client_report %}
+  {% for rows in client_report %}{{ m.table(rows) }}{% endfor %}
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chart.umd.js') }}"></script>
+<script>
+  const c = {{ charts|tojson }};
+  new Chart(document.getElementById('revChart'), {
+    type: 'bar',
+    data: { labels: c.revenue_labels,
+            datasets: [{ label: 'Total paid', data: c.revenue_values, backgroundColor: '#0e5f66' },
+                       { label: 'Platform fees', data: c.fee_values, backgroundColor: '#b7791f' }] },
+    options: { maintainAspectRatio: false }
+  });
+  new Chart(document.getElementById('statusChart'), {
+    type: 'doughnut',
+    data: { labels: c.status_labels,
+            datasets: [{ data: c.status_values, backgroundColor: ['#0e5f66', '#b7791f', '#3fb2ba', '#5a8f4e', '#a3362d'] }] },
+    options: { maintainAspectRatio: false }
+  });
+  new Chart(document.getElementById('serviceChart'), {
+    type: 'bar',
+    data: { labels: c.service_labels,
+            datasets: [{ label: 'Total budget (USD)', data: c.service_values, backgroundColor: '#3fb2ba' }] },
+    options: { maintainAspectRatio: false, indexAxis: 'y' }
+  });
+</script>
+{% endblock %}

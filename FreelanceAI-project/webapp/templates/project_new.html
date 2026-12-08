@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Post an AI project</h1>
+<form method="post" class="card project-form">
+  <label>AI service<select name="service" required>{% for s in services %}<option value="{{ s.ServiceID }}">{{ s.ServiceName }}</option>{% endfor %}</select></label>
+  <label>Project title<input name="title" maxlength="120" required></label>
+  <label>Description<textarea name="desc" rows="3" maxlength="1000"></textarea></label>
+  <label>Detailed requirements<textarea name="requirements" rows="5" maxlength="2000" placeholder="Describe expected outcomes, data, tools, constraints and acceptance criteria."></textarea></label>
+  <h2>Required skills</h2><p class="muted">Select skills and set the minimum proficiency level for each.</p>
+  <div class="skill-checklist">{% for s in skills %}<label class="skill-option"><input type="checkbox" name="skills" value="{{ s.SkillID }}">
+    <span><b>{{ s.SkillName }}</b><small>{{ s.Category }}</small></span>
+    <select name="level_{{ s.SkillID }}"><option>Beginner</option><option selected>Intermediate</option><option>Expert</option></select>
+  </label>{% endfor %}</div>
+  <label>Budget (USD)<input name="budget" type="number" step="0.01" min="1" required></label>
+  <label>Deadline<input name="deadline" type="date" min="{{ today }}" required></label>
+  <div class="row"><button class="btn">Publish project</button><a href="{{ back }}">Cancel</a></div>
+</form>
+{% endblock %}

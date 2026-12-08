@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% import "_macros.html" as m %}
+{% block content %}
+<h1>{{ title }}</h1>
+{% if role in ('Freelancer', 'Client') %}<p class="muted">To raise a new complaint, open one of your assignments and use the complaint form at the bottom of the page.</p>{% endif %}
+<div class="scroll"><table>
+  <tr><th>Date</th><th>Project</th><th>Client</th><th>Freelancer</th><th>From</th><th>Subject</th><th>Details</th><th>Status</th><th>Resolution</th>{% if role == 'Admin' %}<th>Handle</th>{% endif %}</tr>
+  {% for c in rows %}<tr>
+    <td>{{ c.CreatedDate }}</td><td><a href="{{ url_for('assignment_detail', aid=c.AssignmentID) }}">{{ c.Title }}</a></td>
+    <td>{{ c.ClientName }}</td><td>{{ c.FreelancerName }}</td><td>{{ c.RaisedByType }}</td><td>{{ c.Subject }}</td><td>{{ c.Details or '-' }}</td>
+    <td>{{ m.cell('Status', c.Status) }}</td><td>{{ c.Resolution or '-' }}</td>
+    {% if role == 'Admin' %}<td>
+      {% if c.Status != 'Resolved' %}
+      <form method="post" class="inline" action="{{ url_for('complaint_update', cid=c.ComplaintID) }}">
+        <select name="status"><option>Under Review</option><option>Resolved</option></select>
+        <input name="resolution" placeholder="How was it resolved?" maxlength="500">
+        <button class="btn small">Save</button></form>
+      {% endif %}</td>{% endif %}
+  </tr>{% else %}<tr><td colspan="10" class="muted">No complaints.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

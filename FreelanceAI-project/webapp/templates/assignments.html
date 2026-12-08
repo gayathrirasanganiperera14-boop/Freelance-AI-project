@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% import "_macros.html" as m %}
+{% block content %}
+<h1>{{ title }}</h1>
+<div class="scroll"><table><tr><th>Project</th><th>Client</th><th>Freelancer</th><th>Status</th><th>Progress</th><th>Agreed</th><th>Paid</th><th>Outstanding</th><th>Actions</th></tr>
+{% for a in rows %}<tr><td><a href="{{ url_for('assignment_detail', aid=a.AssignmentID) }}">{{ a.Title }}</a></td>
+<td>{{ a.ClientName }}</td><td>{{ a.FreelancerName }}</td><td>{{ m.cell('AssignmentStatus',a.AssignmentStatus) }}</td>
+<td><div class="mini-progress"><span style="width:{{ a.ProgressPercent }}%"></span></div>{{ a.ProgressPercent }}%</td>
+<td>${{ '%.2f'|format(a.AgreedAmount) }}</td><td>${{ '%.2f'|format(a.AmountPaid) }}</td><td>${{ '%.2f'|format(a.Outstanding) }}</td>
+<td class="action-stack">
+<a class="btn small ghost" href="{{ url_for('assignment_detail', aid=a.AssignmentID) }}">Open</a>
+{% if role == 'Freelancer' and a.AssignmentStatus == 'In Progress' %}
+<a class="btn small" href="{{ url_for('assignment_detail', aid=a.AssignmentID) }}#progress">Update progress</a>
+<a class="btn small ghost" href="{{ url_for('assignment_detail', aid=a.AssignmentID) }}#progress">Deliver work</a>
+{% elif role == 'Client' and a.AssignmentStatus == 'Delivered' %}
+<a class="btn small" href="{{ url_for('assignment_detail', aid=a.AssignmentID) }}#progress">Approve</a>
+{% endif %}
+{% if role == 'Client' and a.AssignmentStatus == 'Completed' and a.Outstanding > 0 %}
+<a class="btn small" href="{{ url_for('assignment_detail', aid=a.AssignmentID) }}#payments">Pay now</a>
+{% endif %}
+{% if a.AssignmentStatus == 'Completed' and role == 'Client' and not a.ClientReviewExists %}
+<a class="btn small ghost" href="{{ url_for('assignment_detail', aid=a.AssignmentID) }}#reviews">Write review</a>
+{% elif a.AssignmentStatus == 'Completed' and role == 'Freelancer' and not a.FreelancerReviewExists %}
+<a class="btn small ghost" href="{{ url_for('assignment_detail', aid=a.AssignmentID) }}#reviews">Write review</a>
+{% endif %}
+</td></tr>
+{% else %}<tr><td colspan="9" class="muted">No assignments yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

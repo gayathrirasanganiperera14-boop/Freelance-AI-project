@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% import "_macros.html" as m %}
+{% block content %}
+<h1>{{ title }}</h1>
+<div class="scroll"><table>
+  <tr><th>Project</th><th>Client</th><th>Freelancer</th><th>Bid</th><th>Days</th><th>Sent</th><th>Status</th><th>Project status</th><th></th></tr>
+  {% for r in rows %}<tr>
+    <td><a href="{{ url_for('project_detail', pid=r.ProjectID) }}">{{ r.Title }}</a></td>
+    <td>{{ r.ClientName }}</td>
+    <td><a href="{{ url_for('freelancer_detail', fid=r.FreelancerID) }}">{{ r.FreelancerName }}</a></td>
+    <td>{{ m.cell('Bid', r.BidAmount) }}</td><td>{{ r.DeliveryDays }}</td><td>{{ r.SubmittedDate }}</td>
+    <td>{{ m.cell('Status', r.Status) }}</td><td>{{ m.cell('ProjectStatus', r.ProjectStatus) }}</td>
+    <td>
+      {% if role == 'Freelancer' and r.Status == 'Pending' %}
+        <form method="post" class="plain" action="{{ url_for('withdraw_proposal', prid=r.ProposalID) }}" onsubmit="return confirm('Withdraw this proposal?')"><button class="btn small ghost danger">Withdraw</button></form>
+      {% elif role == 'Client' and r.Status == 'Pending' and r.ProjectStatus == 'Open' %}
+        <form method="post" class="plain" action="{{ url_for('accept_proposal', prid=r.ProposalID) }}"><button class="btn small">Select</button></form>
+        <form method="post" class="plain" action="{{ url_for('reject_proposal', prid=r.ProposalID) }}" onsubmit="return confirm('Reject this proposal?')"><button class="btn small ghost danger">Reject</button></form>
+      {% endif %}
+    </td>
+  </tr>{% else %}<tr><td colspan="9" class="muted">No proposals yet.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

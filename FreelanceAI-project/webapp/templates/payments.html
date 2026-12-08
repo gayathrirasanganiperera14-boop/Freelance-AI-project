@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% import "_macros.html" as m %}
+{% block content %}
+<h1>{{ title }}</h1>
+<div class="stats">
+  <div><b>${{ '{:,.2f}'.format(totals.Completed) }}</b>Completed</div>
+  <div><b>${{ '{:,.2f}'.format(totals.Pending) }}</b>Pending</div>
+  <div><b>${{ '{:,.2f}'.format(totals.Failed) }}</b>Failed</div>
+  <div><b>${{ '{:,.2f}'.format(totals.Refunded) }}</b>Refunded</div>
+</div>
+<div class="scroll"><table>
+  <tr><th>Date</th><th>Project</th><th>Client</th><th>Freelancer</th><th>Gross amount</th><th>Freelancer net (after 10% fee)</th><th>Method</th><th>Status</th>{% if role == 'Admin' %}<th>Change status</th>{% endif %}</tr>
+  {% for r in rows %}<tr>
+    <td>{{ r.PaymentDate }}</td>
+    <td><a href="{{ url_for('assignment_detail', aid=r.AssignmentID) }}">{{ r.Title }}</a></td>
+    <td>{{ r.ClientName }}</td><td>{{ r.FreelancerName }}</td>
+    <td>{{ m.cell('Amount', r.Amount) }}</td><td>${{ '{:,.2f}'.format(r.FreelancerNet) }}</td><td>{{ r.PaymentMethod }}</td><td>{{ m.cell('PaymentStatus', r.PaymentStatus) }}</td>
+    {% if role == 'Admin' %}<td>
+      {% if r.PaymentStatus == 'Pending' %}
+      <form method="post" class="inline" action="{{ url_for('payment_status', payid=r.PaymentID) }}">
+        <button name="status" value="Completed" class="btn small">Complete</button>
+        <button name="status" value="Failed" class="btn small ghost danger">Failed</button></form>
+      {% elif r.PaymentStatus == 'Completed' %}
+      <form method="post" class="inline" action="{{ url_for('payment_status', payid=r.PaymentID) }}" onsubmit="return confirm('Refund this payment?')">
+        <button name="status" value="Refunded" class="btn small ghost danger">Refund</button></form>
+      {% endif %}</td>{% endif %}
+  </tr>{% else %}<tr><td colspan="8" class="muted">No payments yet.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

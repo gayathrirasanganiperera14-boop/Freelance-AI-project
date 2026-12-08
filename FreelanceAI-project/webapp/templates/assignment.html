@@ -1,0 +1,89 @@
+{% extends "base.html" %}{% import "_macros.html" as m %}
+{% block content %}
+<div class="head"><h1>{{ a.Title }}</h1>{{ m.cell('Status', a.AssignmentStatus) }}</div>
+<p class="muted">Client <a href="{{ url_for('client_detail', cid=a.ClientID) }}">{{ a.ClientName }}</a> &middot;
+  Freelancer <a href="{{ url_for('freelancer_detail', fid=a.FreelancerID) }}">{{ a.FreelancerName }}</a> &middot;
+  <a href="{{ url_for('project_detail', pid=a.ProjectID) }}">View project</a></p>
+<div class="stats">
+  <div><b>${{ '{:,.2f}'.format(a.AgreedAmount) }}</b>Agreed amount</div>
+  <div><b>${{ '{:,.2f}'.format(a.AmountPaid) }}</b>Paid</div>
+  <div><b>${{ '{:,.2f}'.format(a.Outstanding) }}</b>Outstanding</div>
+  <div><b>${{ '{:,.2f}'.format(a.PlatformFee) }}</b>Platform fee</div>
+</div>
+<section class="card">
+  <h2>Work tracking</h2>
+  <div class="progress-track"><span style="width: {{ tracking.ProgressPercent if tracking else 0 }}%"></span></div>
+  <p><b>{{ tracking.ProgressPercent if tracking else 0 }}%</b> complete</p>
+  {% if can_progress %}
+  <form method="post" action="{{ url_for('assignment_progress', aid=a.AssignmentID) }}" class="inline">
+    <input name="progress" type="number" min="{{ tracking.ProgressPercent if tracking else 0 }}" max="99" value="{{ tracking.ProgressPercent if tracking else 0 }}" required>
+    <input name="message" placeholder="Progress update" maxlength="1000" required>
+    <button class="btn small">Update progress</button>
+  </form>
+  <form method="post" action="{{ url_for('assignment_deliver', aid=a.AssignmentID) }}" class="inline">
+    <input name="message" placeholder="Delivery message" maxlength="1000" required>
+    <input name="delivery_url" type="url" placeholder="Delivery link (optional)">
+    <button class="btn small">Deliver work</button>
+  </form>
+  {% endif %}
+  {% if can_approve %}
+  <p>Delivered work is waiting for your approval.</p>
+  <form method="post" action="{{ url_for('assignment_status', aid=a.AssignmentID) }}" class="inline">
+    <button name="status" value="Completed" class="btn small" onclick="return confirm('Approve the delivered work and complete this assignment?')">Approve delivery</button>
+  </form>
+  {% endif %}
+  {% if can_request_changes %}
+  <form method="post" action="{{ url_for('assignment_request_changes', aid=a.AssignmentID) }}" class="inline">
+    <input name="message" placeholder="Explain the changes required" maxlength="1000" required>
+    <button class="btn small ghost">Request changes</button>
+  </form>
+  {% endif %}
+  {% if can_cancel %}
+  <form method="post" action="{{ url_for('assignment_status', aid=a.AssignmentID) }}" class="inline">
+    <button name="status" value="Cancelled" class="btn small ghost danger" onclick="return confirm('Cancel this assignment?')">Cancel assignment</button>
+  </form>
+  {% endif %}
+  <h3>Update history</h3>
+  <ol class="timeline">
+  {% for u in updates %}<li><b>{{ u.UpdateType }} — {{ u.ProgressPercent }}%</b><p>{{ u.Message }}</p>
+    {% if u.DeliveryURL %}<a href="{{ u.DeliveryURL }}" target="_blank" rel="noopener">Open delivery</a>{% endif %}
+    <small>{{ u.CreatedAt }}</small></li>
+  {% else %}<li>No updates have been posted yet.</li>{% endfor %}
+  </ol>
+</section>
+
+<h2 id="payments">Payments</h2>
+<table><tr><th>Date</th><th>Amount</th><th>Method</th><th>Status</th></tr>
+{% for p in payments %}<tr><td>{{ p.PaymentDate }}</td><td>{{ m.cell('Amount', p.Amount) }}</td><td>{{ p.PaymentMethod }}</td><td>{{ m.cell('PaymentStatus', p.PaymentStatus) }}</td></tr>
+{% else %}<tr><td colspan="4" class="muted">No payments yet.</td></tr>{% endfor %}</table>
+{% if can_pay %}
+<form method="post" action="{{ url_for('pay', aid=a.AssignmentID) }}" class="inline">
+  <input name="amount" type="number" step="0.01" min="1" max="{{ a.Outstanding }}" placeholder="Amount" required>
+  <select name="method">{% for x in methods %}<option>{{ x }}</option>{% endfor %}</select>
+  <input type="hidden" name="status" value="Completed">
+  <button class="btn small">Pay now (demo payment)</button></form>
+  <p class="muted">This is a simulated payment for assessment purposes. Do not enter or store card details.</p>
+{% endif %}
+
+<h2 id="reviews">Reviews</h2>
+<table><tr><th>From</th><th>Rating</th><th>Comment</th><th>Date</th></tr>
+{% for r in reviews %}<tr><td>{{ r.ReviewerType }}</td><td>{{ r.Rating }} / 5</td><td>{{ r.Comment or "-" }}</td><td>{{ r.ReviewDate }}</td></tr>
+{% else %}<tr><td colspan="4" class="muted">No reviews yet.</td></tr>{% endfor %}</table>
+{% if can_review %}
+<form method="post" action="{{ url_for('review', aid=a.AssignmentID) }}" class="inline">
+  <span class="muted">Your review as {{ my_type|lower }}:</span>
+  <input name="rating" type="number" min="1" max="5" value="5" required title="Rating 1 to 5"><input name="comment" placeholder="Comment" maxlength="500">
+  <button class="btn small">Add review</button></form>
+{% endif %}
+<h2>Complaints</h2>
+<table><tr><th>Date</th><th>From</th><th>Subject</th><th>Details</th><th>Status</th><th>Resolution</th></tr>
+{% for c in complaints %}<tr><td>{{ c.CreatedDate }}</td><td>{{ c.RaisedByType }}</td><td>{{ c.Subject }}</td><td>{{ c.Details or '-' }}</td>
+  <td>{{ m.cell('Status', c.Status) }}</td><td>{{ c.Resolution or '-' }}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">No complaints.</td></tr>{% endfor %}</table>
+{% if can_complain %}
+<form method="post" action="{{ url_for('complaint_new', aid=a.AssignmentID) }}" class="inline">
+  <input name="subject" placeholder="Complaint subject" maxlength="100" required>
+  <input name="details" placeholder="Details" maxlength="500">
+  <button class="btn small ghost">Send complaint to admin</button></form>
+{% endif %}
+{% endblock %}

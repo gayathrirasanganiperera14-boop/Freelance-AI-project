@@ -1,0 +1,25 @@
+{% macro cell(col, v) -%}
+  {%- if v is none -%}<span class="muted">-</span>
+  {%- elif col in ('Status','AssignmentStatus','AccountStatus','PaymentStatus','ProjectStatus') -%}<span class="badge b-{{ v|replace(' ','') }}">{{ v }}</span>
+  {%- elif v is number and v is not integer and v.__class__.__name__ == 'Decimal' -%}{{ '{:,.2f}'.format(v) }}
+  {%- else -%}{{ v }}{%- endif -%}
+{%- endmacro %}
+
+{% macro field(f) -%}
+<label>{{ f.label }}
+  {% if f.type == 'textarea' %}<textarea name="{{ f.name }}" rows="3">{{ f.value if f.value is not none else '' }}</textarea>
+  {% elif f.type == 'select' %}<select name="{{ f.name }}" required>{% for v, t in f.options %}<option value="{{ v }}" {{ 'selected' if f.value is not none and v|string == f.value|string }}>{{ t }}</option>{% endfor %}</select>
+  {% else %}<input name="{{ f.name }}" type="{{ f.type }}" {% if f.step %}step="{{ f.step }}"{% endif %} {% if f.min %}min="{{ f.min }}"{% endif %} {% if f.required %}required{% endif %} {% if f.value is not none %}value="{{ f.value }}"{% endif %}>{% endif %}
+</label>
+{%- endmacro %}
+
+{% macro rating(v) -%}{{ '%.1f'|format(v) }} / 5{%- endmacro %}
+
+{% macro table(rows, empty='Nothing here yet.') -%}
+<div class="scroll"><table>
+  {% if rows %}
+  <tr>{% for c in rows[0].keys() %}<th>{{ c|label }}</th>{% endfor %}</tr>
+  {% for r in rows %}<tr>{% for c, v in r.items() %}<td>{{ cell(c, v) }}</td>{% endfor %}</tr>{% endfor %}
+  {% else %}<tr><td class="muted">{{ empty }}</td></tr>{% endif %}
+</table></div>
+{%- endmacro %}

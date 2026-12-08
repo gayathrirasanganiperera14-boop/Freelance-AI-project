@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="login-wrap">
+  <h1>Welcome back</h1>
+  <p class="muted">Choose your role, sign in, and carry on where you left off.</p>
+  <form method="post" class="card narrow login-box">
+    <div class="role-tabs" role="tablist" aria-label="Account role">
+      <button type="button" class="role-tab active" data-role="Freelancer">Freelancer</button>
+      <button type="button" class="role-tab" data-role="Client">Client</button>
+      <button type="button" class="role-tab" data-role="Admin">Administrator</button>
+      <button type="button" class="role-tab" data-role="Manager">Manager</button>
+    </div>
+    <input type="hidden" name="role" id="role" value="Freelancer">
+    <label>Email address<input type="email" name="email" id="email" autocomplete="username" required></label>
+    <label>Password<input type="password" name="password" id="password" autocomplete="current-password" required></label>
+    <button class="btn block">Log in</button>
+  </form>
+  {% if config_demo|default(true) %}
+  <section class="card narrow demo-box">
+    <h3>Just looking around?</h3><p class="muted">Tap a role to fill in a demo email. The password for every demo account is <code>Demo@1234</code>.</p>
+    {% for r,e in [('Administrator','admin@neuralgig.com'),('Manager','manager@neuralgig.com'),('Freelancer','nimal.perera@mail.com'),('Client','amal@brighttech.com')] %}
+    <button type="button" class="btn small ghost demo-fill" data-email="{{ e }}" data-role="{{ 'Admin' if r == 'Administrator' else r }}">{{ r }}</button>
+    {% endfor %}
+  </section>
+  {% endif %}
+  <p class="muted">New to NeuralGig? <a href="{{ url_for('freelancer_new') }}">Register as a freelancer</a> or <a href="{{ url_for('client_new') }}">register as a client</a>.</p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+const roleInput=document.getElementById('role');
+document.querySelectorAll('.role-tab').forEach(b=>b.addEventListener('click',()=>{
+  roleInput.value=b.dataset.role;
+  document.querySelectorAll('.role-tab').forEach(x=>x.classList.toggle('active',x===b));
+}));
+document.querySelectorAll('.demo-fill').forEach(b=>b.addEventListener('click',()=>{
+  roleInput.value=b.dataset.role;
+  document.getElementById('email').value=b.dataset.email;
+  document.getElementById('password').value='Demo@1234';
+  document.querySelectorAll('.role-tab').forEach(x=>x.classList.toggle('active',x.dataset.role===b.dataset.role));
+}));
+</script>
+{% endblock %}

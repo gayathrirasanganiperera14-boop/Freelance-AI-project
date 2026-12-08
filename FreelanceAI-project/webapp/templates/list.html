@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% import "_macros.html" as m %}
+{% block content %}
+<div class="head"><h1>{{ title }}</h1>{% if add_url %}<a class="btn" href="{{ add_url }}">{{ add_label }}</a>{% endif %}</div>
+{% if filters %}
+<div class="chips">
+  <a href="{{ url_for(filter_endpoint, status='all') }}" class="{{ 'on' if current == 'all' }}">All</a>
+  {% for f in filters %}<a href="{{ url_for(filter_endpoint, status=f) }}" class="{{ 'on' if current == f }}">{{ f }}</a>{% endfor %}
+</div>
+{% endif %}
+<div class="scroll"><table>
+  {% if rows %}
+  <tr>{% for c in rows[0].keys() if c != link_id %}<th>{{ c|label }}</th>{% endfor %}</tr>
+  {% for r in rows %}<tr>
+    {% for c, v in r.items() if c != link_id %}
+      <td>{% if link_id and c == link_col %}<a href="{{ url_for(link_endpoint, **{link_param: r[link_id]}) }}">{{ v }}</a>{% else %}{{ m.cell(c, v) }}{% endif %}</td>
+    {% endfor %}
+  </tr>{% endfor %}
+  {% else %}<tr><td class="muted">Nothing here yet. When something is added, you will see it here.</td></tr>{% endif %}
+</table></div>
+{% endblock %}

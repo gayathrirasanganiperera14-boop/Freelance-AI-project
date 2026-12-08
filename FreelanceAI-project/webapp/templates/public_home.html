@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">Real people. Real AI work.</p><h1>Find the right AI expert for your next big idea.</h1>
+  <p>Need a chatbot, a vision model or a dashboard that finally makes sense? Meet freelancers who have done it before, compare their offers, and keep the whole project in one place.</p>
+  <a class="btn" href="{{ url_for('login') }}">Get started</a>
+  <a class="btn ghost" href="{{ url_for('client_new') }}">Post an AI project</a>
+  <form method="get" action="{{ url_for('public_home') }}" class="market-search"><input name="q" value="{{ search_term }}" placeholder="Try chatbot, vision, Python or Sri Lanka"><button class="btn">Search</button></form>
+</section>
+<h2>What our freelancers can do for you</h2><div class="service-grid">
+{% for s in services %}<article class="card"><h3>{{ s.ServiceName }}</h3><p class="muted">{{ s.Category }}</p><p>{{ s.Description or '' }}</p><b>From ${{ '%.2f'|format(s.BasePrice) }}</b></article>{% endfor %}
+</div>
+<h2>Projects waiting for the right freelancer</h2><div class="scroll"><table><tr><th>Project</th><th>Service</th><th>Budget</th><th>Deadline</th></tr>
+{% for p in projects %}<tr><td>{{ p.Title }}</td><td>{{ p.ServiceName }}</td><td>${{ '%.2f'|format(p.Budget) }}</td><td>{{ p.Deadline }}</td></tr>{% else %}<tr><td colspan="4" class="muted">No open projects right now. Check back soon, new ones arrive often.</td></tr>{% endfor %}</table></div>
+<h2>Freelancers clients love</h2><div class="service-grid">
+{% for f in freelancers %}<article class="card"><h3>{{ f.FreelancerName }}</h3><p>{{ f.Country }}</p><p class="muted">{% if f.AvgRating %}Rated {{ f.AvgRating }} out of 5 by clients{% else %}New here, no reviews yet{% endif %}</p></article>{% endfor %}
+</div>
+<h2>How it works</h2>
+<div class="steps">
+  <div class="step"><h3>Tell us what you need</h3><p>Clients post a project with the skills and budget it needs.</p></div>
+  <div class="step"><h3>Get proposals</h3><p>Freelancers send their price and a short message.</p></div>
+  <div class="step"><h3>Pick your match</h3><p>Choose a freelancer and follow the work from start to delivery.</p></div>
+  <div class="step"><h3>Pay and review</h3><p>Approve the work, pay, and leave an honest review.</p></div>
+</div>
+{% endblock %}

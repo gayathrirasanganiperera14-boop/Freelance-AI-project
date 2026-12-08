@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% import "_macros.html" as m %}
+{% block content %}
+<h1>{{ title }}</h1>
+<form method="post" class="card narrow">
+  {% for f in fields %}{{ m.field(f) }}{% endfor %}
+  <div class="row"><button class="btn">Save</button><a href="{{ back }}">Cancel</a></div>
+</form>
+{% endblock %}

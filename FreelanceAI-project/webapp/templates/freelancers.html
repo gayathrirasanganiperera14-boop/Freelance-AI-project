@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% import "_macros.html" as m %}
+{% block content %}
+<div class="head"><h1>{{ 'Find freelancers' if role == 'Client' else 'Freelancers' }}</h1>
+  {% if role == 'Admin' %}<a class="btn" href="{{ url_for('freelancer_new') }}">Register freelancer</a>{% endif %}</div>
+
+<form method="get" class="inline search">
+  <select name="skill"><option value="">All freelancers</option>
+    {% for s in skills %}<option {{ 'selected' if s.SkillName == skill }}>{{ s.SkillName }}</option>{% endfor %}</select>
+  <select name="level">{% for l in levels %}<option {{ 'selected' if l == level }}>{{ l }}</option>{% endfor %}</select>
+  <button class="btn small">Search by skill</button>
+</form>
+{% if skill %}<p class="muted">Active freelancers with <b>{{ skill }}</b> at {{ level }} level or higher.</p>{% endif %}
+
+<div class="scroll"><table>
+  {% if rows %}
+  <tr>{% for c in rows[0].keys() if c != 'FreelancerID' %}<th>{{ c|label }}</th>{% endfor %}</tr>
+  {% for r in rows %}<tr>
+    {% for c, v in r.items() if c != 'FreelancerID' %}
+      <td>{% if c == 'FreelancerName' %}<a href="{{ url_for('freelancer_detail', fid=r.FreelancerID) }}">{{ v }}</a>{% else %}{{ m.cell(c, v) }}{% endif %}</td>
+    {% endfor %}
+  </tr>{% endfor %}
+  {% else %}<tr><td class="muted">No freelancers match.</td></tr>{% endif %}
+</table></div>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}{% import "_macros.html" as m %}
+{% block content %}
+<div class="head"><h1>{{ f.FirstName }} {{ f.LastName }}</h1>{{ m.cell('AccountStatus', f.AccountStatus) }}
+  {% if own or role == 'Admin' %}<a class="btn ghost small" href="{{ url_for('freelancer_edit', fid=f.FreelancerID) }}">Edit profile</a>{% endif %}</div>
+<p>{{ f.Bio or '' }}</p>
+<p class="muted">{{ f.Country }}
+  {% if own or role in ('Admin', 'Manager') %}&middot; {{ f.Email }}{% if f.Phone %} &middot; {{ f.Phone }}{% endif %}{% endif %}
+  {% if f.HourlyRate %}&middot; ${{ f.HourlyRate }}/hour{% endif %}
+  &middot; joined {{ f.JoinDate }} &middot; average client rating <b>{{ m.rating(f.AvgRating) }}</b></p>
+
+{% if summary %}
+<div class="stats">
+  <div><b>{{ summary.ProposalsSent }}</b>Proposals sent</div>
+  <div><b>{{ summary.ProjectsAssigned }}</b>Projects assigned</div>
+  <div><b>{{ summary.ProjectsCompleted }}</b>Projects completed</div>
+  <div><b>${{ '{:,.2f}'.format(summary.TotalEarned) }}</b>Total earned</div>
+</div>
+{% endif %}
+
+<h2>Skills</h2>
+<table><tr><th>Skill</th><th>Area</th><th>Level</th><th>Years</th>{% if own %}<th></th>{% endif %}</tr>
+{% for s in skills %}<tr><td>{{ s.SkillName }}</td><td>{{ s.Category }}</td><td>{{ s.ProficiencyLevel }}</td><td>{{ s.YearsExperience }}</td>
+  {% if own %}<td><form method="post" class="plain" action="{{ url_for('freelancer_delete_skill', fid=f.FreelancerID, sid=s.SkillID) }}" onsubmit="return confirm('Remove this skill?')"><button class="btn small ghost danger">Remove</button></form></td>{% endif %}</tr>
+{% else %}<tr><td colspan="5" class="muted">No skills added yet.</td></tr>{% endfor %}</table>
+{% if own %}
+<form method="post" action="{{ url_for('freelancer_add_skill', fid=f.FreelancerID) }}" class="inline">
+  <select name="skill">{% for s in all_skills %}<option value="{{ s.SkillID }}">{{ s.SkillName }}</option>{% endfor %}</select>
+  <select name="level">{% for l in levels %}<option>{{ l }}</option>{% endfor %}</select>
+  <input name="years" type="number" min="0" value="1" required title="Years of experience"> <button class="btn small">Add skill</button></form>
+{% endif %}
+
+<h2>Services offered</h2>
+<table><tr><th>Service</th><th>Rate</th><th>Delivery days</th>{% if own %}<th></th>{% endif %}</tr>
+{% for s in services %}<tr><td>{{ s.ServiceName }}</td><td>{{ m.cell('Rate', s.ServiceRate) }}</td><td>{{ s.DeliveryDays }}</td>
+  {% if own %}<td><form method="post" class="plain" action="{{ url_for('freelancer_delete_service', fid=f.FreelancerID, sid=s.ServiceID) }}" onsubmit="return confirm('Remove this service?')"><button class="btn small ghost danger">Remove</button></form></td>{% endif %}</tr>
+{% else %}<tr><td colspan="4" class="muted">No services added yet.</td></tr>{% endfor %}</table>
+{% if own %}
+<form method="post" action="{{ url_for('freelancer_add_service', fid=f.FreelancerID) }}" class="inline">
+  <select name="service">{% for s in all_services %}<option value="{{ s.ServiceID }}">{{ s.ServiceName }}</option>{% endfor %}</select>
+  <input name="rate" type="number" step="0.01" min="1" placeholder="Rate" required>
+  <input name="days" type="number" min="1" placeholder="Days" required> <button class="btn small">Add service</button></form>
+{% endif %}
+
+{% if own or role == 'Admin' %}
+<h2>Proposals sent</h2>
+<table><tr><th>Project</th><th>Bid</th><th>Days</th><th>Status</th></tr>
+{% for p in proposals %}<tr><td><a href="{{ url_for('project_detail', pid=p.ProjectID) }}">{{ p.Title }}</a></td><td>{{ m.cell('Bid', p.BidAmount) }}</td><td>{{ p.DeliveryDays }}</td><td>{{ m.cell('Status', p.Status) }}</td></tr>
+{% else %}<tr><td colspan="4" class="muted">No proposals yet.</td></tr>{% endfor %}</table>
+{% endif %}
+
+<h2>Reviews from clients</h2>
+<table><tr><th>Project</th><th>Rating</th><th>Comment</th><th>Date</th></tr>
+{% for r in reviews %}<tr><td>{{ r.Title }}</td><td>{{ r.Rating }} / 5</td><td>{{ r.Comment or '-' }}</td><td>{{ r.ReviewDate }}</td></tr>
+{% else %}<tr><td colspan="4" class="muted">No reviews yet.</td></tr>{% endfor %}</table>
+{% endblock %}

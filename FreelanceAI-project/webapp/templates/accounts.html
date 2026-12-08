@@ -1,0 +1,36 @@
+{% extends "base.html" %}{% import "_macros.html" as m %}
+{% block content %}
+<h1>Manage accounts</h1>
+<p class="muted">A suspended or inactive account cannot log in and cannot post projects or send proposals.</p>
+
+<div class="head"><h2 style="flex:1">Freelancers</h2><a class="btn small" href="{{ url_for('freelancer_new') }}">Register freelancer</a></div>
+<div class="scroll"><table>
+  <tr><th>Name</th><th>Email</th><th>Country</th><th>Status</th><th>Change status</th><th>Password</th></tr>
+  {% for f in freelancers %}<tr>
+    <td><a href="{{ url_for('freelancer_detail', fid=f.FreelancerID) }}">{{ f.Name }}</a></td><td>{{ f.Email }}</td><td>{{ f.Country }}</td>
+    <td>{{ m.cell('AccountStatus', f.AccountStatus) }}</td>
+    <td><form method="post" class="inline" action="{{ url_for('freelancer_status', fid=f.FreelancerID) }}">
+      <select name="status">{% for s in statuses %}<option {{ 'selected' if s == f.AccountStatus }}>{{ s }}</option>{% endfor %}</select>
+      <button class="btn small">Save</button></form></td>
+    <td><form method="post" action="{{ url_for('admin_reset_password', role='Freelancer', user_id=f.FreelancerID) }}" onsubmit="return confirm('Generate a temporary password?')"><button class="btn small ghost">Reset</button></form></td>
+  </tr>{% endfor %}
+</table></div>
+
+<div class="head"><h2 style="flex:1">Clients</h2><a class="btn small" href="{{ url_for('client_new') }}">Register client</a></div>
+<div class="scroll"><table>
+  <tr><th>Name</th><th>Organization</th><th>Email</th><th>Country</th><th>Status</th><th>Change status</th><th>Password</th></tr>
+  {% for c in clients %}<tr>
+    <td><a href="{{ url_for('client_detail', cid=c.ClientID) }}">{{ c.ClientName }}</a></td><td>{{ c.Organization }}</td><td>{{ c.Email }}</td><td>{{ c.Country }}</td>
+    <td>{{ m.cell('AccountStatus', c.AccountStatus) }}</td>
+    <td><form method="post" class="inline" action="{{ url_for('client_status', cid=c.ClientID) }}">
+      <select name="status">{% for s in statuses %}<option {{ 'selected' if s == c.AccountStatus }}>{{ s }}</option>{% endfor %}</select>
+      <button class="btn small">Save</button></form></td>
+    <td><form method="post" action="{{ url_for('admin_reset_password', role='Client', user_id=c.ClientID) }}" onsubmit="return confirm('Generate a temporary password?')"><button class="btn small ghost">Reset</button></form></td>
+  </tr>{% endfor %}
+</table></div>
+<h2>Administrative staff</h2>
+<div class="scroll"><table><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Password</th></tr>
+{% for s in staff %}<tr><td>{{ s.FullName }}</td><td>{{ s.Email }}</td><td>{{ s.Role }}</td><td>{{ m.cell('AccountStatus',s.AccountStatus) }}</td>
+<td><form method="post" action="{{ url_for('admin_reset_password', role=s.Role, user_id=s.StaffID) }}" onsubmit="return confirm('Generate a temporary password?')"><button class="btn small ghost">Reset</button></form></td></tr>{% endfor %}
+</table></div>
+{% endblock %}
