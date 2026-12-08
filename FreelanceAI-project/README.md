@@ -73,3 +73,11 @@ webapp/
 ```
 
 Chart.js is included under its own MIT licence.
+
+## Team
+- [@gayathrirasanganiperera14-boop](https://github.com/gayathrirasanganiperera14-boop)
+- [@dew454](https://github.com/dew454)
+- [@gbhbkarunarathne](https://github.com/gbhbkarunarathne)
+- [@laksara2003](https://github.com/laksara2003)
+- [@Sasanga13](https://github.com/Sasanga13)
+- [@vidu2004sath](https://github.com/vidu2004sath)
